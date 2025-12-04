@@ -1,4 +1,3 @@
-
 import numpy as np
 from scipy import stats
 
@@ -20,3 +19,19 @@ def area_entre_z(z0: float, z1: float) -> float:
     """Área entre dos valores z en la Normal estándar."""
     area = stats.norm.cdf(z1) - stats.norm.cdf(z0)
     return round(float(area), 4)
+
+def t_critico_student(gl: int, tipo: str, p_raw: str) -> float:
+    """Calcula t crítico para la distribución t de Student.
+
+    gl   : grados de libertad (df)
+    tipo : 'menor' para P(T < t), 'mayor' para P(T > t)
+    p_raw: probabilidad en formato '0,95', '0.95' o '5%'
+    """
+    p = convertir_prob(p_raw)
+    if tipo == "menor":
+        t = stats.t.ppf(p, gl)
+    elif tipo == "mayor":
+        t = stats.t.ppf(1 - p, gl)
+    else:
+        raise ValueError("Tipo de probabilidad no válido. Use 'menor' o 'mayor'.")
+    return round(float(t), 3)

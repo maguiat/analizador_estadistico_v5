@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- TEORÍA ARRIBA -->
+<div class="row mb-4">
+  <div class="col-lg-9">
+    <h2>{{ titulo }}</h2>
+    <hr />
+    <div>{{ contenido|safe }}</div>
+  </div>
+  <div class="col-lg-3">
+    <h5>Índice</h5>
+    <ul class="list-unstyled">
+      {% for tag, text, anchor in indice %}
+      <li class="ms-{{ 0 if tag=='h1' else (2 if tag=='h2' else 4) }}">
+        <a href="#{{ anchor }}">{{ text }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<!-- ERRORES -->
+{% if errores %}
+<div class="alert alert-danger">
+  <ul class="mb-0">
+    {% for e in errores %}
+    <li>{{ e }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- TABS -->
+<ul class="nav nav-tabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button
+      class="nav-link {% if active_tab == 'discreta' %}active{% endif %}"
+      id="tab-discreta"
+      data-bs-toggle="tab"
+      data-bs-target="#pane-discreta"
+      type="button"
+      role="tab"
+    >
+      TCL con distribución discreta
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button
+      class="nav-link {% if active_tab == 'param' %}active{% endif %}"
+      id="tab-param"
+      data-bs-toggle="tab"
+      data-bs-target="#pane-param"
+      type="button"
+      role="tab"
+    >
+      TCL para población normal (μ, σ, n)
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content border border-top-0 p-3">
+  {% include 'unidad6/_tab_discreta.html' %}
+  {% include 'unidad6/_tab_param.html' %}
+</div>
+
+<!-- JS específico de Unidad 6 -->
+<script src="{{ url_for('static', filename='js/unidad6.js') }}"></script>
+
+{% endblock %}

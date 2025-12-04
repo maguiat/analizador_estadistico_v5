@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Entornos virtuales
+venv/
+env/
+
+# Archivos de configuración locales
+*.env
+*.ini
+*.cfg
+
+# Mac / Windows basura
+.DS_Store
+Thumbs.db
+
+# Flask cache
+instance/
+.cache/
+
+# PyCharm / VSCode / IDEs
+.idea/
+.vscode/
