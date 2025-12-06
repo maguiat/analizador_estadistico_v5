@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- TEORÍA ARRIBA -->
+<div class="row mb-4">
+  <div class="col-lg-9">
+    <h2>{{ titulo }}</h2>
+    <hr />
+    <div>{{ contenido|safe }}</div>
+  </div>
+  <div class="col-lg-3">
+    <h5>Índice</h5>
+    <ul class="list-unstyled">
+      {% for tag, text, anchor in indice %}
+      <li class="ms-{{ 0 if tag=='h1' else (2 if tag=='h2' else 4) }}">
+        <a href="#{{ anchor }}">{{ text }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<!-- EJEMPLO DE PREGUNTA -->
+<div class="alert alert-secondary mt-3">
+  <h6><b>Ejemplo de pregunta:</b></h6>
+  <p>
+    Los siguientes datos corresponden a los porcentajes de mortalidad obtenidos
+    a dosis crecientes de un insecticida natural (I₁). El experimento consistió
+    en someter a grupos de 1000 insectos a cada una de las dosis ensayadas.
+  </p>
+
+  <table class="table table-sm table-bordered text-center">
+    <thead class="table-light">
+      <tr>
+        <th>Ln(dosis)</th>
+        <th>-6,9</th>
+        <th>-4,6</th>
+        <th>-3,0</th>
+        <th>-1,6</th>
+        <th>-0,7</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th>Mortalidad (%)</th>
+        <td>10</td>
+        <td>18</td>
+        <td>30</td>
+        <td>56</td>
+        <td>72</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="mb-0">
+    <b>Se pide, por ejemplo:</b>
+  </p>
+  <ul class="mb-0">
+    <li>Ajustar un modelo de regresión lineal entre Ln(dosis) y mortalidad.</li>
+    <li>Estimar el porcentaje de mortalidad para una dosis dada.</li>
+    <li>Analizar la significancia de la pendiente y el ajuste del modelo.</li>
+  </ul>
+</div>
+
+<!-- ERRORES GENERALES -->
+{% if errores %}
+<div class="alert alert-danger mt-3">
+  <ul class="mb-0">
+    {% for e in errores %}
+    <li>{{ e }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- FORMULARIO PRINCIPAL -->
+<form method="POST" class="mt-3">
+
+  <!-- X -->
+  <label><b>Valores de X:</b></label>
+  <textarea
+    class="form-control"
+    name="x_vals"
+    rows="2"
+    placeholder="Ej: -6,9 -4,6 -3 -1,6 -0,7"
+  >{{ x_vals }}</textarea>
+
+  <!-- Y -->
+  <label class="mt-3"><b>Valores de Y:</b></label>
+  <textarea
+    class="form-control"
+    name="y_vals"
+    rows="2"
+    placeholder="Ej: 10 18 30 56 72"
+  >{{ y_vals }}</textarea>
+
+  <!-- PREDICCIÓN -->
+  <label class="mt-3"><b>Predecir Y para un valor de X:</b></label>
+  <input
+    class="form-control"
+    name="x_new"
+    placeholder="Ej: -2"
+    value="{{ x_new }}"
+  />
+
+  <!-- ALPHA -->
+  <label class="mt-3"><b>Nivel de significancia (α):</b></label>
+  <input
+    class="form-control"
+    name="alpha"
+    placeholder="Ej: 0.05 o 0.10"
+    value="{{ alpha }}"
+  />
+
+  <div class="mt-3 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Calcular</button>
+    <button
+      class="btn btn-outline-danger"
+      type="button"
+      onclick="borrarDatosUnidad7()"
+    >
+      Borrar datos
+    </button>
+  </div>
+</form>
+
+{% if resultados %}
+
+<hr class="mt-4" />
+
+<!-- VALORES INGRESADOS -->
+<h4>Valores ingresados</h4>
+<table class="table table-bordered text-center" style="max-width: 600px;">
+  <tr>
+    <th>X</th>
+    {% for v in resultados.X %}
+    <td>{{ v }}</td>
+    {% endfor %}
+  </tr>
+  <tr>
+    <th>Y</th>
+    {% for v in resultados.Y %}
+    <td>{{ v }}</td>
+    {% endfor %}
+  </tr>
+</table>
+
+
+<hr class="mt-4" />
+
+<div class="row">
+
+  <!-- COLUMNA IZQUIERDA: RESULTADOS NUMÉRICOS -->
+  <div class="col-md-6">
+    <h4>Resultados de la regresión</h4>
+    <table class="table table-sm table-bordered mt-2">
+      <tbody>
+        <tr>
+          <th scope="row">Pendiente (b)</th>
+          <td>{{ resultados.pendiente }}</td>
+        </tr>
+        <tr>
+          <th scope="row">Coeficiente de correlación (r)</th>
+          <td>{{ resultados.r }}</td>
+        </tr>
+        <tr>
+          <th scope="row">R²</th>
+          <td>{{ resultados.r2 }}</td>
+        </tr>
+        <tr>
+          <th scope="row">R² ajustado</th>
+          <td>{{ resultados.r2_aj }}</td>
+        </tr>
+        <tr>
+          <th scope="row">Porcentaje explicado</th>
+          <td>{{ resultados.porcentaje }}%</td>
+        </tr>
+        <tr>
+          <th scope="row">Error estándar de la pendiente</th>
+          <td>{{ resultados.stderr }}</td>
+        </tr>
+        <tr>
+          <th scope="row">p-value de la pendiente</th>
+          <td>{{ resultados.pvalue }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- COLUMNA DERECHA: CONCLUSIONES -->
+  <div class="col-md-6">
+    <h4>Conclusiones</h4>
+    <ul style="font-size: 1.05rem;">
+      {% if resultados.conclusion_p %}
+      <li>{{ resultados.conclusion_p }}</li>
+      {% endif %}
+
+      {% if resultados.conclusion_ajuste %}
+      <li>{{ resultados.conclusion_ajuste }}</li>
+      {% endif %}
+
+      {% if resultados.conclusion_r2 %}
+      <li>{{ resultados.conclusion_r2 }}</li>
+      {% endif %}
+
+      {% if resultados.conclusion_alpha %}
+      <li>{{ resultados.conclusion_alpha }}</li>
+      {% endif %}
+
+      {% if resultados.interpretacion_r %}
+      <li>{{ resultados.interpretacion_r }}</li>
+      {% endif %}
+    </ul>
+  </div>
+
+</div>
+
+<!-- PREDICCIÓN -->
+{% if prediccion is not none %}
+<h4>Predicción</h4>
+<div class="alert mt-2 mb-0 border border-primary" style="max-width: 600px;">
+  Para X = <b>{{ x_new }}</b>, el valor estimado de Y es:
+  <b>{{ prediccion }}</b>.
+</div>
+{% endif %}
+
+
+{% endif %}
+
+<script>
+function borrarDatosUnidad7() {
+  const campos = ["x_vals", "y_vals", "x_new", "alpha"];
+  campos.forEach((name) => {
+    const el = document.getElementsByName(name)[0];
+    if (el) el.value = "";
+  });
+}
+</script>
+
+{% endblock %}
