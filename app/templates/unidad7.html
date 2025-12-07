@@ -1,5 +1,4 @@
-{% extends 'base.html' %}
-{% block content %}
+{% extends 'base.html' %} {% block content %}
 
 <!-- TEORÍA ARRIBA -->
 <div class="row mb-4">
@@ -77,7 +76,6 @@
 
 <!-- FORMULARIO PRINCIPAL -->
 <form method="POST" class="mt-3">
-
   <!-- X -->
   <label><b>Valores de X:</b></label>
   <textarea
@@ -85,7 +83,9 @@
     name="x_vals"
     rows="2"
     placeholder="Ej: -6,9 -4,6 -3 -1,6 -0,7"
-  >{{ x_vals }}</textarea>
+  >
+{{ x_vals }}</textarea
+  >
 
   <!-- Y -->
   <label class="mt-3"><b>Valores de Y:</b></label>
@@ -94,7 +94,9 @@
     name="y_vals"
     rows="2"
     placeholder="Ej: 10 18 30 56 72"
-  >{{ y_vals }}</textarea>
+  >
+{{ y_vals }}</textarea
+  >
 
   <!-- PREDICCIÓN -->
   <label class="mt-3"><b>Predecir Y para un valor de X:</b></label>
@@ -132,7 +134,7 @@
 
 <!-- VALORES INGRESADOS -->
 <h4>Valores ingresados</h4>
-<table class="table table-bordered text-center" style="max-width: 600px;">
+<table class="table table-bordered text-center" style="max-width: 600px">
   <tr>
     <th>X</th>
     {% for v in resultados.X %}
@@ -147,11 +149,9 @@
   </tr>
 </table>
 
-
 <hr class="mt-4" />
 
 <div class="row">
-
   <!-- COLUMNA IZQUIERDA: RESULTADOS NUMÉRICOS -->
   <div class="col-md-6">
     <h4>Resultados de la regresión</h4>
@@ -183,7 +183,21 @@
         </tr>
         <tr>
           <th scope="row">p-value de la pendiente</th>
-          <td>{{ resultados.pvalue }}</td>
+          <td
+            {%
+            if
+            resultados.pvalue
+            is
+            not
+            none
+            %}
+            class="{% if resultados.p_significativo_05 %}text-success{% else %}text-danger{% endif %}"
+            {%
+            endif
+            %}
+          >
+            {{ resultados.pvalue }}
+          </td>
         </tr>
       </tbody>
     </table>
@@ -192,51 +206,43 @@
   <!-- COLUMNA DERECHA: CONCLUSIONES -->
   <div class="col-md-6">
     <h4>Conclusiones</h4>
-    <ul style="font-size: 1.05rem;">
+    <ul style="font-size: 1.05rem">
       {% if resultados.conclusion_p %}
       <li>{{ resultados.conclusion_p }}</li>
-      {% endif %}
-
-      {% if resultados.conclusion_ajuste %}
+      {% endif %} {% if resultados.conclusion_ajuste %}
       <li>{{ resultados.conclusion_ajuste }}</li>
-      {% endif %}
-
-      {% if resultados.conclusion_r2 %}
+      {% endif %} {% if resultados.conclusion_r2 %}
       <li>{{ resultados.conclusion_r2 }}</li>
-      {% endif %}
-
-      {% if resultados.conclusion_alpha %}
+      {% endif %} {% if resultados.conclusion_alpha %}
       <li>{{ resultados.conclusion_alpha }}</li>
-      {% endif %}
-
-      {% if resultados.interpretacion_r %}
+      {% endif %} {% if resultados.interpretacion_r %}
+      <li>{{ resultados.interpretacion_r }}</li>
+      {% endif %} {% if resultados.pendiente_signo %}
+      <li>{{ resultados.pendiente_signo }}</li>
+      {% endif %} {% if resultados.interpretacion_r %}
       <li>{{ resultados.interpretacion_r }}</li>
       {% endif %}
     </ul>
   </div>
-
 </div>
 
 <!-- PREDICCIÓN -->
 {% if prediccion is not none %}
 <h4>Predicción</h4>
-<div class="alert mt-2 mb-0 border border-primary" style="max-width: 600px;">
+<div class="alert mt-2 mb-0 border border-primary" style="max-width: 600px">
   Para X = <b>{{ x_new }}</b>, el valor estimado de Y es:
   <b>{{ prediccion }}</b>.
 </div>
-{% endif %}
-
-
-{% endif %}
+{% endif %} {% endif %}
 
 <script>
-function borrarDatosUnidad7() {
-  const campos = ["x_vals", "y_vals", "x_new", "alpha"];
-  campos.forEach((name) => {
-    const el = document.getElementsByName(name)[0];
-    if (el) el.value = "";
-  });
-}
+  function borrarDatosUnidad7() {
+    const campos = ["x_vals", "y_vals", "x_new", "alpha"];
+    campos.forEach((name) => {
+      const el = document.getElementsByName(name)[0];
+      if (el) el.value = "";
+    });
+  }
 </script>
 
 {% endblock %}
