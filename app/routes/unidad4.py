@@ -35,7 +35,7 @@ def view():
         "Mediana",
         "Moda",
         "D.E (desv. estándar)",
-        "CV o variabilidad relativa",
+        "CV (Coeficiente de variación)",
         "Variabilidad respecto a la media",
         "MAD (Variabilidad respecto a la mediana)",
         "Asimetría",

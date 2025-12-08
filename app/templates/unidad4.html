@@ -18,8 +18,26 @@
     </ul>
   </div>
 </div>
-
-<hr>
+<div class="alert alert-secondary mt-3">
+  <h6><b>Ejemplo de pregunta:</b></h6>
+  <p>
+    Considere la siguiente muestra referida al tiempo de atención (en minutos)
+    de 10 clientes, durante un día determinado:
+  </p>
+  <p class="mb-1">
+    21 &nbsp; 33 &nbsp; 30 &nbsp; 20 &nbsp; 22 &nbsp; 25 &nbsp; 23 &nbsp; 22 &nbsp; 22 &nbsp; 31
+  </p>
+  <p class="mb-0">
+    Calcule:
+  </p>
+  <ul class="mb-0">
+    <li>Coeficiente de variación.</li>
+    <li>Desviación estándar.</li>
+    <li>Media aritmética.</li>
+    <li>Moda.</li>
+    <li>Mediana.</li>
+  </ul>
+</div>
 
 <div class="row mt-4">
   <div class="col-lg-6">
@@ -27,7 +45,13 @@
     <form method="POST">
       <div class="mb-3">
         <label class="form-label">Datos (números separados por coma, espacio o enter)</label>
-        <textarea class="form-control" name="datos" rows="5">{{ datos_texto }}</textarea>
+        <textarea
+          class="form-control"
+          name="datos"
+          rows="2"
+          placeholder="Ejemplo: 21 33 30 20 22 25 23 22 22 31"
+        >{{ datos }}</textarea>
+
       </div>
 
       <div class="d-flex justify-content-between align-items-center mb-2">
@@ -55,8 +79,7 @@
       </div>
 
       <div class="alert alert-info mt-3 small">
-        <strong>Nota sobre el CV:</strong> el "<em>CV o variabilidad relativa</em>" también se conoce como
-        <em>coeficiente de variación</em> o <em>coeficiente de dispersión relativa</em>. En esta app se expresa en porcentaje.
+        <strong>Nota:</strong> CV es Coeficiente de variación, variabilidad relativa o variabilidad respecto a la <strong>media</strong>.
       </div>
 
       <button class="btn btn-primary mt-2" type="submit">Calcular</button>

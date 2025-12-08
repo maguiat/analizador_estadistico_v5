@@ -1,11 +1,10 @@
-{% extends 'base.html' %}
-{% block content %}
+{% extends 'base.html' %} {% block content %}
 
 <!-- TEORÍA ARRIBA -->
 <div class="row mb-4">
   <div class="col-lg-9">
     <h2>{{ titulo }}</h2>
-    <hr>
+    <hr />
     <div>{{ contenido|safe }}</div>
   </div>
   <div class="col-lg-3">
@@ -20,7 +19,7 @@
   </div>
 </div>
 
-<hr>
+<hr />
 
 <!-- ERRORES -->
 {% if errores %}
@@ -36,32 +35,38 @@
 <!-- TABS PARA MODOS -->
 <ul class="nav nav-tabs" role="tablist">
   <li class="nav-item" role="presentation">
-    <button class="nav-link {% if active_tab == 'cuantil' %}active{% endif %}"
-            id="tab-cuantil"
-            data-bs-toggle="tab"
-            data-bs-target="#pane-cuantil"
-            type="button"
-            role="tab">
+    <button
+      class="nav-link {% if active_tab == 'cuantil' %}active{% endif %}"
+      id="tab-cuantil"
+      data-bs-toggle="tab"
+      data-bs-target="#pane-cuantil"
+      type="button"
+      role="tab"
+    >
       Cuantil (x crítico)
     </button>
   </li>
   <li class="nav-item" role="presentation">
-    <button class="nav-link {% if active_tab == 'area' %}active{% endif %}"
-            id="tab-area"
-            data-bs-toggle="tab"
-            data-bs-target="#pane-area"
-            type="button"
-            role="tab">
+    <button
+      class="nav-link {% if active_tab == 'area' %}active{% endif %}"
+      id="tab-area"
+      data-bs-toggle="tab"
+      data-bs-target="#pane-area"
+      type="button"
+      role="tab"
+    >
       Área entre z₀ y z₁
     </button>
   </li>
   <li class="nav-item" role="presentation">
-    <button class="nav-link {% if active_tab == 'tstudent' %}active{% endif %}"
-            id="tab-tstudent"
-            data-bs-toggle="tab"
-            data-bs-target="#pane-tstudent"
-            type="button"
-            role="tab">
+    <button
+      class="nav-link {% if active_tab == 'tstudent' %}active{% endif %}"
+      id="tab-tstudent"
+      data-bs-toggle="tab"
+      data-bs-target="#pane-tstudent"
+      type="button"
+      role="tab"
+    >
       t de Student (t crítico)
     </button>
   </li>
@@ -69,74 +74,163 @@
 
 <div class="tab-content border border-top-0 p-3">
   <!-- PANE CUANTIL -->
-  <div class="tab-pane fade {% if active_tab == 'cuantil' %}show active{% endif %}"
-       id="pane-cuantil"
-       role="tabpanel">
+  <div
+    class="tab-pane fade {% if active_tab == 'cuantil' %}show active{% endif %}"
+    id="pane-cuantil"
+    role="tabpanel"
+  >
     <h4>Calcular x crítico (P(X &lt; x) = p)</h4>
+    <div class="alert alert-secondary mt-3">
+      <h6><b>Ejemplo de pregunta:</b></h6>
+      <p>
+        Un análisis de las calificaciones obtenidas en la primera prueba de una
+        asignatura (con puntajes que van de 0 a 100) reveló que seguía,
+        aproximadamente, una distribución normal, N(60; 9).
+      </p>
+      <p>
+        El profesor desaprobará al 75&nbsp;% inferior de las calificaciones.
+      </p>
+      <p>
+        ¿Cuál es el punto divisorio (aproximado) tal que, superándolo se
+        aprobará y por debajo de él se desaprobará?
+      </p>
+      <p>
+        <i>
+          Si se llena correctamente el formulario con los datos de este
+          problema, el resultado debería ser <strong>x crítico = 66.07</strong>
+        </i>
+      </p>
+    </div>
+
     <form method="POST">
-      <input type="hidden" name="modo" value="cuantil">
+      <input type="hidden" name="modo" value="cuantil" />
       <div class="row mb-3">
         <div class="col-md-4">
           <label class="form-label">Media (μ)</label>
-          <input type="text" class="form-control" name="media" placeholder="Ej: 100">
+          <input
+            type="text"
+            class="form-control"
+            name="media"
+            placeholder="Ejemplo: 60"
+          />
         </div>
         <div class="col-md-4">
           <label class="form-label">Varianza (σ²)</label>
-          <input type="text" class="form-control" name="varianza" placeholder="Ej: 225">
+          <input
+            type="text"
+            class="form-control"
+            name="varianza"
+            placeholder="Ejemplo: 81 (9²)"
+          />
         </div>
         <div class="col-md-4">
           <label class="form-label">Probabilidad p</label>
-          <input type="text" class="form-control" name="prob" placeholder="Ej: 75% ó 0.75">
+          <input
+            type="text"
+            class="form-control"
+            name="prob"
+            placeholder="Ejemplo: 75% ó 0.75"
+          />
         </div>
       </div>
       <button class="btn btn-primary" type="submit">Calcular x crítico</button>
     </form>
 
     {% if x_critico is not none and active_tab == 'cuantil' %}
-    <hr>
+    <hr />
     <h5>Resultado:</h5>
     <p>x crítico = <strong>{{ x_critico }}</strong></p>
     {% endif %}
   </div>
 
   <!-- PANE ÁREA -->
-  <div class="tab-pane fade {% if active_tab == 'area' %}show active{% endif %}"
-       id="pane-area"
-       role="tabpanel">
+  <div
+    class="tab-pane fade {% if active_tab == 'area' %}show active{% endif %}"
+    id="pane-area"
+    role="tabpanel"
+  >
     <h4>Área entre dos valores z (Normal estándar)</h4>
     <form method="POST">
-      <input type="hidden" name="modo" value="area">
+      <input type="hidden" name="modo" value="area" />
       <div class="row mb-3">
         <div class="col-md-6">
           <label class="form-label">z₀</label>
-          <input type="text" class="form-control" name="z0" placeholder="Ej: -1.38">
+          <input
+            type="text"
+            class="form-control"
+            name="z0"
+            placeholder="Ej: -1.38"
+          />
         </div>
         <div class="col-md-6">
           <label class="form-label">z₁</label>
-          <input type="text" class="form-control" name="z1" placeholder="Ej: -0.53">
+          <input
+            type="text"
+            class="form-control"
+            name="z1"
+            placeholder="Ej: -0.53"
+          />
         </div>
       </div>
       <button class="btn btn-primary" type="submit">Calcular área</button>
     </form>
 
     {% if area is not none and active_tab == 'area' %}
-    <hr>
+    <hr />
     <h5>Resultado:</h5>
     <p>Área entre z₀ y z₁ = <strong>{{ area }}</strong></p>
     {% endif %}
   </div>
 
   <!-- PANE T-STUDENT -->
-  <div class="tab-pane fade {% if active_tab == 'tstudent' %}show active{% endif %}"
-       id="pane-tstudent"
-       role="tabpanel">
+  <div
+    class="tab-pane fade {% if active_tab == 'tstudent' %}show active{% endif %}"
+    id="pane-tstudent"
+    role="tabpanel"
+  >
     <h4>t de Student – valor crítico</h4>
+    <div class="alert alert-secondary mt-3">
+      <h6><b>Ejemplo de pregunta:</b></h6>
+      <p>
+        Usando la distribución <b>t</b> de Student, determine los siguientes
+        valores de t₀:
+      </p>
+      <ul class="mb-1">
+        <li>
+          ¿Cuál es el valor de t<sub>20</sub> tal que deja a su derecha el
+          0,5&nbsp;% del área total?
+        </li>
+        <li>
+          Determine t<sub>0</sub> tal que P(t<sub>14</sub> ≥ t<sub>0</sub>) =
+          0,01.
+        </li>
+        <li>
+          ¿Cuál es el valor de t<sub>28</sub> tal que deja a su izquierda el
+          1&nbsp;% del área total?
+        </li>
+        <li>P(t<sub>6</sub> &lt; t<sub>0</sub>) = 0,90</li>
+        <li>P(t<sub>9</sub> ≤ t<sub>0</sub>) = 0,95</li>
+        <li>P(t<sub>17</sub> &gt; t<sub>0</sub>) = 0,25</li>
+      </ul>
+      <p class="mb-0">
+        En tu calculadora, elegí los grados de libertad (ν) y la probabilidad
+        que corresponda, según la fila que quieras resolver.
+      </p>
+    </div>
+
     <form method="POST">
-      <input type="hidden" name="modo" value="tstudent">
+      <input type="hidden" name="modo" value="tstudent" />
       <div class="row mb-3">
         <div class="col-md-4">
           <label class="form-label">Grados de libertad (gl)</label>
-          <input type="number" class="form-control" name="gl" min="1" step="1" placeholder="Ej: 10">
+          <input
+            type="number"
+            class="form-control"
+            name="gl"
+            min="1"
+            step="1"
+            placeholder="Ej: 10"
+          />
         </div>
         <div class="col-md-4">
           <label class="form-label">Tipo de probabilidad</label>
@@ -147,14 +241,19 @@
         </div>
         <div class="col-md-4">
           <label class="form-label">Probabilidad</label>
-          <input type="text" class="form-control" name="prob_t" placeholder="Ej: 5% ó 0.05">
+          <input
+            type="text"
+            class="form-control"
+            name="prob_t"
+            placeholder="Ej: 5% ó 0.05"
+          />
         </div>
       </div>
       <button class="btn btn-primary" type="submit">Calcular t crítico</button>
     </form>
 
     {% if t_critico is not none and active_tab == 'tstudent' %}
-    <hr>
+    <hr />
     <h5>Resultado:</h5>
     <p>t crítico = <strong>{{ t_critico }}</strong></p>
     {% endif %}
