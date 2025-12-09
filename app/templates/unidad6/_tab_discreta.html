@@ -4,6 +4,52 @@
   role="tabpanel"
 >
   <h4>Teorema Central del Límite con distribución discreta</h4>
+  <div class="alert alert-secondary mt-3">
+    <h6><b>Ejemplo de pregunta:</b></h6>
+    <p>
+      Ciertos estudiantes manifiestan, en general, tener dificultad para
+      memorizar conceptos estadísticos. Experiencias anteriores han consistido
+      en exponer 5 conceptos ante estudiantes durante 30 segundos al comienzo de
+      la clase y luego preguntar por ellos al final de la misma, obteniéndose la
+      siguiente distribución de probabilidad:
+    </p>
+
+    <table
+      class="table table-sm table-bordered text-center"
+      style="max-width: 500px"
+    >
+      <thead class="table-light">
+        <tr>
+          <th>Nº de conceptos que recuerdan (x)</th>
+          <th>0</th>
+          <th>1</th>
+          <th>2</th>
+          <th>3</th>
+          <th>4</th>
+          <th>5</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>P(x)</th>
+          <td>0,05</td>
+          <td>0,15</td>
+          <td>0,20</td>
+          <td>0,25</td>
+          <td>0,30</td>
+          <td>0,05</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="mb-0">
+      En una muestra aleatoria de 49 estudiantes, ¿cuál es la probabilidad de
+      que en promedio recuerden <b>por lo menos 3 conceptos</b>, sabiendo que la
+      desviación estándar es 1,3 conceptos?
+    </p>
+
+    <p class="mb-0"><b>Respuesta:</b> 0,0891</p>
+  </div>
 
   <form method="POST">
     <input type="hidden" name="modo_tab" value="discreta" />
@@ -14,7 +60,9 @@
       name="xs"
       rows="2"
       placeholder="Ej: 0 1 2 3 4 5"
-    >{{ xs_text }}</textarea>
+    >
+{{ xs_text }}</textarea
+    >
 
     <h5 class="mt-3">Probabilidades p(x):</h5>
     <textarea
@@ -22,7 +70,9 @@
       name="ps"
       rows="2"
       placeholder="Ej: 0.05 0.15 0.20 0.25 0.30 0.05"
-    >{{ ps_text }}</textarea>
+    >
+{{ ps_text }}</textarea
+    >
 
     <div class="row mt-3">
       <div class="col-md-4">
@@ -31,7 +81,7 @@
           class="form-control"
           type="text"
           name="sigma"
-          placeholder="Si se deja vacío se calcula con p(x)"
+          placeholder="Ej: 1.3 (Si se deja vacío se calcula con p(x))"
           value="{{ sigma_text }}"
         />
       </div>
@@ -42,6 +92,7 @@
           type="number"
           name="n"
           min="1"
+          placeholder="Ej: 49"
           value="{{ n_discreta }}"
         />
       </div>
@@ -50,14 +101,8 @@
     <div class="mt-3">
       <h5>Tipo de probabilidad</h5>
       <div class="form-check">
-        <input
-          class="form-check-input"
-          type="radio"
-          name="tipo"
-          value="mayor"
-          id="tipo_mayor"
-          {% if tipo_discreta == 'mayor' %}checked{% endif %}
-        />
+        <input class="form-check-input" type="radio" name="tipo" value="mayor"
+        id="tipo_mayor" {% if tipo_discreta == 'mayor' %}checked{% endif %} />
         <label class="form-check-label" for="tipo_mayor">
           P(X̄ ≥ a)
           <small class="text-muted">
@@ -66,30 +111,14 @@
         </label>
       </div>
       <div class="form-check">
-        <input
-          class="form-check-input"
-          type="radio"
-          name="tipo"
-          value="menor"
-          id="tipo_menor"
-          {% if tipo_discreta == 'menor' %}checked{% endif %}
-        />
-        <label class="form-check-label" for="tipo_menor">
-          P(X̄ ≤ a)
-        </label>
+        <input class="form-check-input" type="radio" name="tipo" value="menor"
+        id="tipo_menor" {% if tipo_discreta == 'menor' %}checked{% endif %} />
+        <label class="form-check-label" for="tipo_menor"> P(X̄ ≤ a) </label>
       </div>
       <div class="form-check">
-        <input
-          class="form-check-input"
-          type="radio"
-          name="tipo"
-          value="entre"
-          id="tipo_entre"
-          {% if tipo_discreta == 'entre' %}checked{% endif %}
-        />
-        <label class="form-check-label" for="tipo_entre">
-          P(a ≤ X̄ ≤ b)
-        </label>
+        <input class="form-check-input" type="radio" name="tipo" value="entre"
+        id="tipo_entre" {% if tipo_discreta == 'entre' %}checked{% endif %} />
+        <label class="form-check-label" for="tipo_entre"> P(a ≤ X̄ ≤ b) </label>
       </div>
     </div>
 
@@ -100,6 +129,7 @@
         type="text"
         name="a"
         id="campo_a_discreta"
+        placeholder="Ej: 3"
         value="{{ a_discreta }}"
       />
 
@@ -113,7 +143,18 @@
       />
     </div>
 
-    <button class="btn btn-primary mt-3" type="submit">Calcular probabilidad</button>
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-primary" type="submit">
+        Calcular probabilidad
+      </button>
+      <button
+        class="btn btn-outline-danger"
+        type="button"
+        onclick="borrarDiscreta()"
+      >
+        Borrar datos
+      </button>
+    </div>
   </form>
 
   {% if tabla_discreta or resultado_discreta is not none %}
@@ -136,9 +177,12 @@
     </div>
     <div class="col-md-6">
       {% if resultado_discreta is not none %}
-      <h5>Resultado</h5>
-      <div class="alert mt-2 mb-0 border border-primary">
-        Probabilidad = <strong class="text-primary">{{ resultado_discreta }}</strong>
+      <div id="resultado">
+        <h5>Resultado</h5>
+        <div class="alert mt-2 mb-0 border border-primary">
+          Probabilidad =
+          <strong class="text-primary">{{ resultado_discreta }}</strong>
+        </div>
       </div>
       {% endif %}
     </div>

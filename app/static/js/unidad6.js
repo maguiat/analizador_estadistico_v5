@@ -58,3 +58,24 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   actualizarModoParam();
 });
+
+function borrarDiscreta() {
+  const names = ["xs", "ps", "sigma", "n", "a", "b"];
+  names.forEach((name) => {
+    const el = document.getElementsByName(name)[0];
+    if (el) el.value = "";
+  });
+  // Por si quedaba b deshabilitado/extraño
+  actualizarIntervaloDiscreta();
+}
+
+function borrarParam() {
+  const names = ["mu", "sigma", "n", "a", "b", "p"];
+  names.forEach((name) => {
+    const el = document.getElementsByName(name)[0];
+    if (el) el.value = "";
+  });
+  actualizarIntervaloParam();
+  actualizarModoParam();
+}
+

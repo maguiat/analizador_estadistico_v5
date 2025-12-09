@@ -4,6 +4,40 @@
   role="tabpanel"
 >
   <h4>TCL para población normal (parámetros μ, σ, n)</h4>
+  <div class="alert alert-secondary mt-3">
+    <h6><b>Ejemplo de pregunta:</b></h6>
+    <p>
+      El CI de los alumnos de un centro especial se distribuye normalmente con μ
+      = 85 puntos y σ = 5 puntos. Si se toma una muestra, al azar, de 100
+      alumnos, determine, por ejemplo:
+    </p>
+    <ul class="mb-0">
+      <li>
+        ¿Cuál es la probabilidad de que la media de la muestra no supere 84,5
+        puntos? <i><b>Respuesta:</b> 0,1587 (Usar probabilidad)</i>
+      </li>
+      <li>
+        ¿Cuál es la probabilidad de que la media aritmética se encuentre entre
+        85,2 y 85,4 puntos? <i><b>Respuesta:</b> 0,1327 (Usar probabilidad)</i>
+      </li>
+      <li>
+        ¿Cuál es la probabilidad de que la media aritmética no sea inferior a
+        85,3 puntos? <i><b>Respuesta:</b> 0,2743 (Usar probabilidad)</i>
+      </li>
+      <li>
+        ¿Cuál es la probabilidad de que la media aritmética se encuentre entre
+        84,5 y 85,5 puntos? <i><b>Respuesta:</b> 0,6827 (Usar probabilidad)</i>
+      </li>
+      <li>
+        ¿Qué valor aproximado debería tomar la media para que la probabilidad de
+        obtenerlo no supere 0,75? <i><b>Respuesta:</b> 85,34 (Usar valor crítico: 0,75)</i>
+      </li>
+      <li>
+        ¿Qué valor aproximado debería tomar la media para que la probabilidad de
+        obtenerlo no sea inferior a 0,90? <i><b>Respuesta:</b> 85,36 (Usar en valor crítico: 0,1)</i>
+      </li>
+    </ul>
+  </div>
 
   <form method="POST">
     <input type="hidden" name="modo_tab" value="param" />
@@ -16,6 +50,7 @@
           class="form-control"
           type="text"
           name="mu"
+          placeholder="Ej: 85"
           value="{{ mu_param }}"
         />
       </div>
@@ -25,6 +60,7 @@
           class="form-control"
           type="text"
           name="sigma"
+          placeholder="Ej: 5"
           value="{{ sigma_param }}"
         />
       </div>
@@ -35,6 +71,7 @@
           type="number"
           name="n"
           min="1"
+          placeholder="Ej: 100"
           value="{{ n_param }}"
         />
       </div>
@@ -42,75 +79,51 @@
 
     <h5 class="mt-3">Tipo de cálculo</h5>
     <div class="form-check form-check-inline">
-      <input
-        class="form-check-input"
-        type="radio"
-        name="modo"
-        value="prob"
-        id="modo_prob"
-        {% if modo_calc == 'prob' %}checked{% endif %}
-      />
-      <label class="form-check-label" for="modo_prob">
-        Probabilidad
-      </label>
+      <input class="form-check-input" type="radio" name="modo" value="prob"
+      id="modo_prob" {% if modo_calc == 'prob' %}checked{% endif %} />
+      <label class="form-check-label" for="modo_prob"> Probabilidad </label>
     </div>
     <div class="form-check form-check-inline">
-      <input
-        class="form-check-input"
-        type="radio"
-        name="modo"
-        value="critico"
-        id="modo_critico"
-        {% if modo_calc == 'critico' %}checked{% endif %}
-      />
-      <label class="form-check-label" for="modo_critico">Valor crítico (x̄)</label>
+      <input class="form-check-input" type="radio" name="modo" value="critico"
+      id="modo_critico" {% if modo_calc == 'critico' %}checked{% endif %} />
+      <label class="form-check-label" for="modo_critico"
+        >Valor crítico (x̄)</label
+      >
     </div>
 
     <!-- SUBMODO: PROBABILIDAD -->
     <div
       id="bloque_prob"
       class="mt-3 border rounded p-3"
-      {% if modo_calc != 'prob' %}style="display:none"{% endif %}
+      {%
+      if
+      modo_calc
+      !="prob"
+      %}style="display:none"
+      {%
+      endif
+      %}
     >
       <h6 class="mb-2">Modo probabilidad</h6>
       <p class="text-muted small mb-2">
         Calcula P(X̄ ≤ a), P(X̄ ≥ a) o P(a ≤ X̄ ≤ b) para la media muestral.
       </p>
       <div class="form-check">
-        <input
-          class="form-check-input"
-          type="radio"
-          name="tipo_prob"
-          value="menor"
-          id="tipo_prob_menor"
-          {% if tipo_prob_param == 'menor' %}checked{% endif %}
-        />
-        <label class="form-check-label" for="tipo_prob_menor">
-          P(X̄ ≤ a)
-        </label>
+        <input class="form-check-input" type="radio" name="tipo_prob"
+        value="menor" id="tipo_prob_menor" {% if tipo_prob_param == 'menor'
+        %}checked{% endif %} />
+        <label class="form-check-label" for="tipo_prob_menor"> P(X̄ ≤ a) </label>
       </div>
       <div class="form-check">
-        <input
-          class="form-check-input"
-          type="radio"
-          name="tipo_prob"
-          value="mayor"
-          id="tipo_prob_mayor"
-          {% if tipo_prob_param == 'mayor' %}checked{% endif %}
-        />
-        <label class="form-check-label" for="tipo_prob_mayor">
-          P(X̄ ≥ a)
-        </label>
+        <input class="form-check-input" type="radio" name="tipo_prob"
+        value="mayor" id="tipo_prob_mayor" {% if tipo_prob_param == 'mayor'
+        %}checked{% endif %} />
+        <label class="form-check-label" for="tipo_prob_mayor"> P(X̄ ≥ a) </label>
       </div>
       <div class="form-check">
-        <input
-          class="form-check-input"
-          type="radio"
-          name="tipo_prob"
-          value="entre"
-          id="tipo_prob_entre"
-          {% if tipo_prob_param == 'entre' %}checked{% endif %}
-        />
+        <input class="form-check-input" type="radio" name="tipo_prob"
+        value="entre" id="tipo_prob_entre" {% if tipo_prob_param == 'entre'
+        %}checked{% endif %} />
         <label class="form-check-label" for="tipo_prob_entre">
           P(a ≤ X̄ ≤ b)
         </label>
@@ -123,6 +136,7 @@
           type="text"
           name="a"
           id="campo_a_param"
+          placeholder="Ej: 84.5"
           value="{{ a_param }}"
         />
 
@@ -132,6 +146,7 @@
           type="text"
           name="b"
           id="campo_b_param"
+          placeholder="Ej: 85.5"
           value="{{ b_param }}"
         />
       </div>
@@ -141,26 +156,39 @@
     <div
       id="bloque_critico"
       class="mt-3 border rounded p-3"
-      {% if modo_calc != 'critico' %}style="display:none"{% endif %}
+      {%
+      if
+      modo_calc
+      !="critico"
+      %}style="display:none"
+      {%
+      endif
+      %}
     >
       <h6 class="mb-2">Modo valor crítico (x̄)</h6>
       <p class="text-muted small mb-2">
         Calcula el valor de x̄ tal que P(X̄ &lt; x̄) = p.
       </p>
-      <label class="form-label">
-        Probabilidad p (Ej: 0.95, 95%)
-      </label>
+      <label class="form-label"> Probabilidad p (Ej: 0.95, 95%) </label>
       <input
         class="form-control"
         type="text"
         name="p"
+        placeholder="Ej: 0.75"
         value="{{ p_param }}"
       />
     </div>
 
-    <button class="btn btn-primary mt-3" type="submit">
-      Calcular
-    </button>
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-primary" type="submit">Calcular</button>
+      <button
+        class="btn btn-outline-danger"
+        type="button"
+        onclick="borrarParam()"
+      >
+        Borrar datos
+      </button>
+    </div>
   </form>
 
   {% if tabla_param or resultado_param is not none or xcrit_param is not none %}
@@ -183,16 +211,18 @@
     </div>
     <div class="col-md-6">
       {% if resultado_param is not none %}
+      <div id="resultado"></div>
       <h5>Resultado (probabilidad)</h5>
       <div class="alert mt-2 mb-0 border border-primary">
-        Probabilidad = <strong class="text-primary">{{ resultado_param }}</strong>
+        Probabilidad =
+        <strong class="text-primary">{{ resultado_param }}</strong>
       </div>
-      {% endif %}
-      {% if xcrit_param is not none %}
+      {% endif %} {% if xcrit_param is not none %}
       <h5 class="mt-3">Resultado (valor crítico)</h5>
-      <p class="mt-2 mb-0">
-        x̄ crítico = <strong>{{ xcrit_param }}</strong>
-      </p>
+      <div class = "alert mt-2 mb-0 border border-primary">
+        x̄ crítico = 
+        <strong class = "text-primary">{{ "%.2f"|format(xcrit_param) }}</strong>
+      </div>
       {% endif %}
     </div>
   </div>
