@@ -25,30 +25,33 @@
 <div class="alert alert-secondary mt-3">
   <h6><b>Ejemplo de pregunta:</b></h6>
   <p>
-    Los siguientes datos corresponden a los porcentajes de mortalidad obtenidos
-    a dosis crecientes de un insecticida natural (I₁). El experimento consistió
-    en someter a grupos de 1000 insectos a cada una de las dosis ensayadas.
+    El CEO de un Centro Comercial sabe que, en función de la distancia (en km) a
+    la que está situado del centro de una ciudad, acuden los clientes. Para ello
+    toma una muestra aleatoria de potenciales clientes y obtiene los siguientes
+    datos:
   </p>
 
   <table class="table table-sm table-bordered text-center">
     <thead class="table-light">
       <tr>
-        <th>Ln(dosis)</th>
-        <th>-6,9</th>
-        <th>-4,6</th>
-        <th>-3,0</th>
-        <th>-1,6</th>
-        <th>-0,7</th>
+        <th>N° de clientes</th>
+        <th>800</th>
+        <th>700</th>
+        <th>600</th>
+        <th>400</th>
+        <th>200</th>
+        <th>100</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <th>Mortalidad (%)</th>
-        <td>10</td>
-        <td>18</td>
-        <td>30</td>
-        <td>56</td>
-        <td>72</td>
+        <th>Distancia</th>
+        <td>15</td>
+        <td>19</td>
+        <td>25</td>
+        <td>23</td>
+        <td>34</td>
+        <td>40</td>
       </tr>
     </tbody>
   </table>
@@ -57,9 +60,21 @@
     <b>Se pide, por ejemplo:</b>
   </p>
   <ul class="mb-0">
-    <li>Ajustar un modelo de regresión lineal entre Ln(dosis) y mortalidad.</li>
-    <li>Estimar el porcentaje de mortalidad para una dosis dada.</li>
-    <li>Analizar la significancia de la pendiente y el ajuste del modelo.</li>
+    <li>
+      ¿Cuál el valor de la pendiente?<i
+        ><b>Respuesta:</b> 0,032 (Usar pendiente)</i
+      >
+    </li>
+    <li>
+      ¿Considera que la pendiente es significativa al 5%?<i
+        ><b>Respuesta:</b>'Por ser el p-valor < α, la pendiente es
+        significativa.' (Usar p-valor)</i
+      >
+    </li>
+    <li>
+      ¿En qué porcentaje el modelo propuesto explica el comportamiento de ambas
+      variables? <i><b>Respuesta:</b> 87,85 (Usar R²)</i>
+    </li>
   </ul>
 </div>
 
@@ -82,7 +97,7 @@
     class="form-control"
     name="x_vals"
     rows="2"
-    placeholder="Ej: -6,9 -4,6 -3 -1,6 -0,7"
+    placeholder="Ej: 800	700	600	400	200	100"
   >
 {{ x_vals }}</textarea
   >
@@ -93,7 +108,7 @@
     class="form-control"
     name="y_vals"
     rows="2"
-    placeholder="Ej: 10 18 30 56 72"
+    placeholder="Ej: 15	19	25	23	34	40"
   >
 {{ y_vals }}</textarea
   >
@@ -103,7 +118,7 @@
   <input
     class="form-control"
     name="x_new"
-    placeholder="Ej: -2"
+    placeholder="Ej: 0.05"
     value="{{ x_new }}"
   />
 
@@ -129,109 +144,110 @@
 </form>
 
 {% if resultados %}
+<div id="resultado">
+  <hr class="mt-4" />
 
-<hr class="mt-4" />
+  <!-- VALORES INGRESADOS -->
+  <h4>Valores ingresados</h4>
+  <table class="table table-bordered text-center" style="max-width: 600px">
+    <tr>
+      <th>X</th>
+      {% for v in resultados.X %}
+      <td>{{ v }}</td>
+      {% endfor %}
+    </tr>
+    <tr>
+      <th>Y</th>
+      {% for v in resultados.Y %}
+      <td>{{ v }}</td>
+      {% endfor %}
+    </tr>
+  </table>
 
-<!-- VALORES INGRESADOS -->
-<h4>Valores ingresados</h4>
-<table class="table table-bordered text-center" style="max-width: 600px">
-  <tr>
-    <th>X</th>
-    {% for v in resultados.X %}
-    <td>{{ v }}</td>
-    {% endfor %}
-  </tr>
-  <tr>
-    <th>Y</th>
-    {% for v in resultados.Y %}
-    <td>{{ v }}</td>
-    {% endfor %}
-  </tr>
-</table>
+  <hr class="mt-4" />
 
-<hr class="mt-4" />
+  <div class="row">
+    <!-- COLUMNA IZQUIERDA: RESULTADOS NUMÉRICOS -->
+    <div class="col-md-6">
+      <h4>Resultados de la regresión</h4>
+      <table class="table table-sm table-bordered mt-2">
+        <tbody>
+          <tr>
+            <th scope="row">Pendiente (b)</th>
+            <td>{{ "%.3f"|format(resultados.pendiente) }}</td>
+          </tr>
+          <tr>
+            <th scope="row">Coeficiente de correlación (r)</th>
+            <td>{{ resultados.r }}</td>
+          </tr>
+          <tr>
+            <th scope="row">R²</th>
+            <td>{{ resultados.r2 }}</td>
+          </tr>
+          <tr>
+            <th scope="row">R² ajustado</th>
+            <td>{{ resultados.r2_aj }}</td>
+          </tr>
+          <tr>
+            <th scope="row">Porcentaje explicado</th>
+            <td>{{ resultados.porcentaje }}%</td>
+          </tr>
+          <tr>
+            <th scope="row">Error estándar de la pendiente</th>
+            <td>{{ resultados.stderr }}</td>
+          </tr>
+          <tr>
+            <th scope="row">p-value de la pendiente</th>
+            <td
+              {%
+              if
+              resultados.pvalue
+              is
+              not
+              none
+              %}
+              class="{% if resultados.p_significativo_05 %}text-success{% else %}text-danger{% endif %}"
+              {%
+              endif
+              %}
+            >
+              {{ resultados.pvalue }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-<div class="row">
-  <!-- COLUMNA IZQUIERDA: RESULTADOS NUMÉRICOS -->
-  <div class="col-md-6">
-    <h4>Resultados de la regresión</h4>
-    <table class="table table-sm table-bordered mt-2">
-      <tbody>
-        <tr>
-          <th scope="row">Pendiente (b)</th>
-          <td>{{ resultados.pendiente }}</td>
-        </tr>
-        <tr>
-          <th scope="row">Coeficiente de correlación (r)</th>
-          <td>{{ resultados.r }}</td>
-        </tr>
-        <tr>
-          <th scope="row">R²</th>
-          <td>{{ resultados.r2 }}</td>
-        </tr>
-        <tr>
-          <th scope="row">R² ajustado</th>
-          <td>{{ resultados.r2_aj }}</td>
-        </tr>
-        <tr>
-          <th scope="row">Porcentaje explicado</th>
-          <td>{{ resultados.porcentaje }}%</td>
-        </tr>
-        <tr>
-          <th scope="row">Error estándar de la pendiente</th>
-          <td>{{ resultados.stderr }}</td>
-        </tr>
-        <tr>
-          <th scope="row">p-value de la pendiente</th>
-          <td
-            {%
-            if
-            resultados.pvalue
-            is
-            not
-            none
-            %}
-            class="{% if resultados.p_significativo_05 %}text-success{% else %}text-danger{% endif %}"
-            {%
-            endif
-            %}
-          >
-            {{ resultados.pvalue }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <!-- COLUMNA DERECHA: CONCLUSIONES -->
+    <div class="col-md-6">
+      <h4>Conclusiones</h4>
+      <ul style="font-size: 1.05rem">
+        {% if resultados.conclusion_p %}
+        <li>{{ resultados.conclusion_p }}</li>
+        {% endif %} {% if resultados.conclusion_ajuste %}
+        <li>{{ resultados.conclusion_ajuste }}</li>
+        {% endif %} {% if resultados.conclusion_r2 %}
+        <li>{{ resultados.conclusion_r2 }}</li>
+        {% endif %} {% if resultados.conclusion_alpha %}
+        <li>{{ resultados.conclusion_alpha }}</li>
+        {% endif %} {% if resultados.interpretacion_r %}
+        <li>{{ resultados.interpretacion_r }}</li>
+        {% endif %} {% if resultados.pendiente_signo %}
+        <li>{{ resultados.pendiente_signo }}</li>
+        {% endif %} {% if resultados.interpretacion_r %}
+        <li>{{ resultados.interpretacion_r }}</li>
+        {% endif %}
+      </ul>
+    </div>
   </div>
 
-  <!-- COLUMNA DERECHA: CONCLUSIONES -->
-  <div class="col-md-6">
-    <h4>Conclusiones</h4>
-    <ul style="font-size: 1.05rem">
-      {% if resultados.conclusion_p %}
-      <li>{{ resultados.conclusion_p }}</li>
-      {% endif %} {% if resultados.conclusion_ajuste %}
-      <li>{{ resultados.conclusion_ajuste }}</li>
-      {% endif %} {% if resultados.conclusion_r2 %}
-      <li>{{ resultados.conclusion_r2 }}</li>
-      {% endif %} {% if resultados.conclusion_alpha %}
-      <li>{{ resultados.conclusion_alpha }}</li>
-      {% endif %} {% if resultados.interpretacion_r %}
-      <li>{{ resultados.interpretacion_r }}</li>
-      {% endif %} {% if resultados.pendiente_signo %}
-      <li>{{ resultados.pendiente_signo }}</li>
-      {% endif %} {% if resultados.interpretacion_r %}
-      <li>{{ resultados.interpretacion_r }}</li>
-      {% endif %}
-    </ul>
+  <!-- PREDICCIÓN -->
+  {% if prediccion is not none %}
+  <h4>Predicción</h4>
+  <div class="alert mt-2 mb-0 border border-primary" style="max-width: 600px">
+    Para X = <b>{{ x_new }}</b>, el valor estimado de Y es:
+    <b>{{ prediccion }}</b>.
   </div>
-</div>
-
-<!-- PREDICCIÓN -->
-{% if prediccion is not none %}
-<h4>Predicción</h4>
-<div class="alert mt-2 mb-0 border border-primary" style="max-width: 600px">
-  Para X = <b>{{ x_new }}</b>, el valor estimado de Y es:
-  <b>{{ prediccion }}</b>.
 </div>
 {% endif %} {% endif %}
 
