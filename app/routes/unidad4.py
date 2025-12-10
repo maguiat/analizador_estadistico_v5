@@ -7,17 +7,22 @@ unidad4 = Blueprint("unidad4", __name__)
 
 @unidad4.route("/unidad4", methods=["GET", "POST"])
 def view():
-    # Teoría (markdown)
+    # =========================
+    # TEORÍA (Markdown)
+    # =========================
     path = os.path.join("app", "content", "unidad4.md")
     with open(path, "r", encoding="utf-8") as f:
         md = f.read()
     teoria_html, indice = render_markdown_with_index(md)
 
+    # =========================
+    # ESTADO INICIAL
+    # =========================
     resultados = None
     datos_str = ""
     metricas_sel = []
     errores = []
-    active_tab = ""  # por defecto abre Teoría
+    active_tab = ""  # abre Teoría por defecto
 
     metricas_disponibles = [
         "Mínimo",
@@ -34,6 +39,9 @@ def view():
         "Rango",
     ]
 
+    # =========================
+    # POST
+    # =========================
     if request.method == "POST":
         active_tab = request.form.get("active_tab", "calculos")
         datos_str = request.form.get("datos", "")
@@ -44,17 +52,46 @@ def view():
         if not metricas_sel:
             errores.append("Seleccioná al menos una métrica.")
 
-        # Permitir coma decimal y punto decimal
+        # Normalizar coma decimal
         datos_normalizados = datos_str.replace(",", ".")
-        limpio = re.findall(r"[-+]?\d*\.?\d+", datos_normalizados)
-        datos = [float(x) for x in limpio] if limpio else []
+        numeros = re.findall(r"[-+]?\d*\.?\d+", datos_normalizados)
+        datos = [float(x) for x in numeros] if numeros else []
 
         if datos_str.strip() and not datos:
-            errores.append("No se detectaron números válidos. Usá números separados por espacio, coma o enter.")
+            errores.append(
+                "No se detectaron números válidos. Usá números separados por espacio, coma o enter."
+            )
 
-        if not errores and datos and metricas_sel:
+        if not errores:
             est = calcular_estadisticas(datos)
-            resultados = {m: est[m] for m in metricas_sel if m in est}
+            print(est)
+
+
+            resultados = {}
+
+            for m in metricas_sel:
+                # ---- CASO ESPECIAL: CV ----
+                if m in (
+                    "CV (Coeficiente de variación)",
+                    "Variabilidad respecto a la media",
+                ):
+                    for k in [
+                        "CV o variabilidad relativa",
+                        "CV (Coeficiente de variación)",
+                        "CV",
+                        "Coeficiente de variación",
+                        "Coeficiente de Variación",
+                        "Variabilidad relativa",
+                    ]:
+
+                        if k in est:
+                            resultados[m] = est[k]
+                            break
+                    continue
+
+                # ---- RESTO DE MÉTRICAS ----
+                if m in est:
+                    resultados[m] = est[m]
 
     return render_template(
         "unidad4.html",
@@ -62,7 +99,7 @@ def view():
         contenido=teoria_html,
         indice=indice,
         resultados=resultados,
-        datos=datos_str,              # <-- ahora coincide con {{ datos }} en el html
+        datos=datos_str,
         metricas_disponibles=metricas_disponibles,
         metricas_sel=metricas_sel,
         errores=errores,
