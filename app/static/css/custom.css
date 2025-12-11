@@ -1,0 +1,21 @@
+
+:root {
+  --bs-primary: #e04c91;
+  --bs-link-color: #e04c91;
+  --bs-link-hover-color: #b93b73;
+}
+.btn-primary {
+  background-color: #e04c91;
+  border-color: #e04c91;
+}
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #b93b73;
+  border-color: #b93b73;
+}
+.border-primary {
+  border-color: #e04c91 !important;
+}
+.text-primary {
+  color: #e04c91 !important;
+}

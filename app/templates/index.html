@@ -1,0 +1,60 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">Analizador estadístico</h2>
+<p class="text-muted">Seleccioná una unidad para ver la teoría o realizar cálculos.</p>
+
+<div class="row g-3">
+  <div class="col-md-3">
+    <a href="{{ url_for('unidad1.view') }}" class="text-decoration-none">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Unidad 1</h5>
+          <p class="card-text small text-muted">Teoría (markdown).</p>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="{{ url_for('unidad2.view') }}" class="text-decoration-none">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Unidad 2</h5>
+          <p class="card-text small text-muted">Teoría (markdown).</p>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="{{ url_for('unidad3.view') }}" class="text-decoration-none">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Unidad 3</h5>
+          <p class="card-text small text-muted">Teoría (markdown).</p>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="{{ url_for('unidad4.view') }}" class="text-decoration-none">
+      <div class="card h-100 border-primary">
+        <div class="card-body">
+          <h5 class="card-title">Unidad 4</h5>
+          <p class="card-text small text-muted">Medidas descriptivas con cálculo interactivo.</p>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-3">
+    <a href="{{ url_for('unidad5.view') }}" class="text-decoration-none">
+      <div class="card h-100 border-primary">
+        <div class="card-body">
+          <h5 class="card-title">Unidad 5</h5>
+          <p class="card-text small text-muted">Distribución Normal (cuantil y área).</p>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}
