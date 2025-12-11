@@ -1,0 +1,117 @@
+
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- TEORÍA ARRIBA -->
+<div class="row mb-4">
+  <div class="col-lg-9">
+    <h2>{{ titulo }}</h2>
+    <hr>
+    <div>{{ contenido|safe }}</div>
+  </div>
+  <div class="col-lg-3">
+    <h5>Índice</h5>
+    <ul class="list-unstyled">
+      {% for tag, text, anchor in indice %}
+      <li class="ms-{{ 0 if tag=='h1' else (2 if tag=='h2' else 4) }}">
+        <a href="#{{ anchor }}">{{ text }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<hr>
+
+<!-- ERRORES -->
+{% if errores %}
+<div class="alert alert-danger">
+  <ul class="mb-0">
+    {% for e in errores %}
+    <li>{{ e }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- TABS PARA MODOS -->
+<ul class="nav nav-tabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link {% if active_tab == 'cuantil' %}active{% endif %}"
+            id="tab-cuantil"
+            data-bs-toggle="tab"
+            data-bs-target="#pane-cuantil"
+            type="button"
+            role="tab">
+      Cuantil (x crítico)
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link {% if active_tab == 'area' %}active{% endif %}"
+            id="tab-area"
+            data-bs-toggle="tab"
+            data-bs-target="#pane-area"
+            type="button"
+            role="tab">
+      Área entre z₀ y z₁
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content border border-top-0 p-3">
+  <!-- PANE CUANTIL -->
+  <div class="tab-pane fade {% if active_tab == 'cuantil' %}show active{% endif %}" id="pane-cuantil" role="tabpanel">
+    <h4>Calcular x crítico (P(X &lt; x) = p)</h4>
+    <form method="POST">
+      <input type="hidden" name="modo" value="cuantil">
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <label class="form-label">Media (μ)</label>
+          <input type="text" class="form-control" name="media" placeholder="Ej: 100">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Varianza (σ²)</label>
+          <input type="text" class="form-control" name="varianza" placeholder="Ej: 225">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Probabilidad p</label>
+          <input type="text" class="form-control" name="prob" placeholder="Ej: 75% ó 0.75">
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit">Calcular x crítico</button>
+    </form>
+
+    {% if x_critico is not none and active_tab == 'cuantil' %}
+    <hr>
+    <h5>Resultado:</h5>
+    <p>x crítico = <strong>{{ x_critico }}</strong></p>
+    {% endif %}
+  </div>
+
+  <!-- PANE ÁREA -->
+  <div class="tab-pane fade {% if active_tab == 'area' %}show active{% endif %}" id="pane-area" role="tabpanel">
+    <h4>Área entre dos valores z (Normal estándar)</h4>
+    <form method="POST">
+      <input type="hidden" name="modo" value="area">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">z₀</label>
+          <input type="text" class="form-control" name="z0" placeholder="Ej: -1.38">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">z₁</label>
+          <input type="text" class="form-control" name="z1" placeholder="Ej: -0.53">
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit">Calcular área</button>
+    </form>
+
+    {% if area is not none and active_tab == 'area' %}
+    <hr>
+    <h5>Resultado:</h5>
+    <p>Área entre z₀ y z₁ = <strong>{{ area }}</strong></p>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
