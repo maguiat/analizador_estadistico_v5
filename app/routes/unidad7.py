@@ -5,7 +5,6 @@ from app.services.regresion_service import analizar_regresion
 
 unidad7 = Blueprint("unidad7", __name__)
 
-
 @unidad7.route("/unidad7", methods=["GET", "POST"])
 def view():
     # Teoría desde markdown
@@ -24,16 +23,18 @@ def view():
     x_new = ""
     alpha = ""
 
+    # Tabs principales
+    active_main = ""  # "" => Teoría; "calculos" => Cálculos
+
     if request.method == "POST":
+        active_main = request.form.get("active_main", "calculos")
         x_vals = request.form.get("x_vals", "")
         y_vals = request.form.get("y_vals", "")
         x_new = request.form.get("x_new", "")
         alpha = request.form.get("alpha", "").strip()
 
         try:
-            resultados, prediccion = analizar_regresion(
-                x_vals, y_vals, x_new, alpha
-            )
+            resultados, prediccion = analizar_regresion(x_vals, y_vals, x_new, alpha)
         except Exception as e:
             errores.append(str(e))
             resultados = None
@@ -51,4 +52,6 @@ def view():
         y_vals=y_vals,
         x_new=x_new,
         alpha=alpha,
+        active_main=active_main,
+        scroll_resultado=(request.method == "POST"),
     )

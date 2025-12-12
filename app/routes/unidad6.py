@@ -1,4 +1,3 @@
-
 from flask import Blueprint, render_template, request
 from app.services.markdown_service import render_markdown_with_index
 from app.services.tcl_service import (
@@ -20,7 +19,10 @@ def view():
         md = f.read()
     teoria_html, indice = render_markdown_with_index(md)
 
-    # Estado inicial
+    # Tabs principales
+    active_main = ""  # "" => Teoría, "calculos" => Cálculos
+
+    # Tab interno (discreta/param)
     active_tab = "discreta"
     errores: list[str] = []
 
@@ -49,6 +51,7 @@ def view():
     tabla_param = None
 
     if request.method == "POST":
+        active_main = request.form.get("active_main", "calculos")  # volver a Cálculos
         modo_tab = request.form.get("modo_tab", "discreta")
         active_tab = modo_tab
 
@@ -117,7 +120,8 @@ def view():
         titulo="Unidad 6 – Teorema Central del Límite",
         contenido=teoria_html,
         indice=indice,
-        # estado general
+        # tabs
+        active_main=active_main,
         active_tab=active_tab,
         errores=errores,
         # TAB 1: discreta
@@ -142,4 +146,5 @@ def view():
         resultado_param=resultado_param,
         xcrit_param=xcrit_param,
         tabla_param=tabla_param,
+        scroll_resultado=(request.method == "POST"),
     )

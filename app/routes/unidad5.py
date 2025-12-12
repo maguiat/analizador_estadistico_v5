@@ -13,33 +13,58 @@ def view():
         md = f.read()
     teoria_html, indice = render_markdown_with_index(md)
 
+    # Resultados
     x_critico = None
     area = None
     t_critico = None
-    active_tab = "cuantil"
+
+    # Estado UI
+    active_tab = "cuantil"      # tab interno de Cálculos
+    active_main = ""            # "" => Teoría; "calculos" => Cálculos
     errores = []
 
+    # Valores para mantener inputs
+    media = ""
+    varianza = ""
+    prob = ""
+
+    z0 = ""
+    z1 = ""
+
+    gl = ""
+    tipo_prob = "menor"
+    prob_t = ""
+
     if request.method == "POST":
+        active_main = request.form.get("active_main", "calculos")
         modo = request.form.get("modo", "cuantil")
         active_tab = modo
 
         try:
             if modo == "cuantil":
-                media = float(request.form.get("media", "0").replace(",", "."))
-                varianza = float(request.form.get("varianza", "0").replace(",", "."))
-                p_raw = request.form.get("prob", "")
-                x_critico = x_critico_normal(media, varianza, p_raw)
+                media = request.form.get("media", "")
+                varianza = request.form.get("varianza", "")
+                prob = request.form.get("prob", "")
+
+                media_f = float(media.replace(",", "."))
+                var_f = float(varianza.replace(",", "."))
+                x_critico = x_critico_normal(media_f, var_f, prob)
 
             elif modo == "area":
-                z0 = float(request.form.get("z0", "0").replace(",", "."))
-                z1 = float(request.form.get("z1", "0").replace(",", "."))
-                area = area_entre_z(z0, z1)
+                z0 = request.form.get("z0", "")
+                z1 = request.form.get("z1", "")
+
+                z0_f = float(z0.replace(",", "."))
+                z1_f = float(z1.replace(",", "."))
+                area = area_entre_z(z0_f, z1_f)
 
             elif modo == "tstudent":
-                gl = int(request.form.get("gl", "1"))
-                tipo = request.form.get("tipo_prob", "menor")
-                p_raw = request.form.get("prob_t", "")
-                t_critico = t_critico_student(gl, tipo, p_raw)
+                gl = request.form.get("gl", "")
+                tipo_prob = request.form.get("tipo_prob", "menor")
+                prob_t = request.form.get("prob_t", "")
+
+                gl_i = int(gl)
+                t_critico = t_critico_student(gl_i, tipo_prob, prob_t)
 
         except Exception as e:
             errores.append(str(e))
@@ -53,5 +78,16 @@ def view():
         area=area,
         t_critico=t_critico,
         active_tab=active_tab,
+        active_main=active_main,
         errores=errores,
+        # valores para inputs
+        media=media,
+        varianza=varianza,
+        prob=prob,
+        z0=z0,
+        z1=z1,
+        gl=gl,
+        tipo_prob=tipo_prob,
+        prob_t=prob_t,
+        scroll_resultado=(request.method == "POST"),
     )

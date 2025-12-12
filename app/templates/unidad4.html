@@ -1,131 +1,260 @@
+{% extends 'base.html' %} {% block content %}
 
-{% extends 'base.html' %}
-{% block content %}
-<div class="row mb-4">
-  <div class="col-lg-9">
-    <h2>{{ titulo }}</h2>
-    <hr>
-    <div>{{ contenido|safe }}</div>
-  </div>
-  <div class="col-lg-3">
-    <h5>Índice</h5>
-    <ul class="list-unstyled">
-      {% for tag, text, anchor in indice %}
-      <li class="ms-{{ 0 if tag=='h1' else (2 if tag=='h2' else 4) }}">
-        <a href="#{{ anchor }}">{{ text }}</a>
-      </li>
-      {% endfor %}
-    </ul>
-  </div>
-</div>
-<div class="alert alert-secondary mt-3">
-  <h6><b>Ejemplo de pregunta:</b></h6>
-  <p>
-    Considere la siguiente muestra referida al tiempo de atención (en minutos)
-    de 10 clientes, durante un día determinado:
-  </p>
-  <p class="mb-1">
-    21 &nbsp; 33 &nbsp; 30 &nbsp; 20 &nbsp; 22 &nbsp; 25 &nbsp; 23 &nbsp; 22 &nbsp; 22 &nbsp; 31
-  </p>
-  <p class="mb-0">
-    Calcule:
-  </p>
-  <ul class="mb-0">
-    <li>Coeficiente de variación.</li>
-    <li>Desviación estándar.</li>
-    <li>Media aritmética.</li>
-    <li>Moda.</li>
-    <li>Mediana.</li>
-  </ul>
-</div>
+<h2>{{ titulo }}</h2>
+<hr />
 
-<div class="row mt-4">
-  <div class="col-lg-6">
-    <h4>Ingresar datos</h4>
-    <form method="POST">
-      <div class="mb-3">
-        <label class="form-label">Datos (números separados por coma, espacio o enter)</label>
-        <textarea
-          class="form-control"
-          name="datos"
-          rows="2"
-          placeholder="Ejemplo: 21 33 30 20 22 25 23 22 22 31"
-        >{{ datos }}</textarea>
+<!-- TABS -->
+<ul class="nav nav-tabs mb-3" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button
+      class="nav-link {% if active_tab != 'calculos' %}active{% endif %}"
+      id="tab-teoria"
+      data-bs-toggle="tab"
+      data-bs-target="#pane-teoria"
+      type="button"
+      role="tab"
+    >
+      Teoría
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button
+      class="nav-link {% if active_tab == 'calculos' %}active{% endif %}"
+      id="tab-calculos"
+      data-bs-toggle="tab"
+      data-bs-target="#pane-calculos"
+      type="button"
+      role="tab"
+    >
+      Cálculos
+    </button>
+  </li>
+</ul>
 
+<div class="tab-content">
+  <!-- =========================
+       TEORÍA
+       ========================= -->
+  <div
+    class="tab-pane fade {% if active_tab != 'calculos' %}show active{% endif %}"
+    id="pane-teoria"
+    role="tabpanel"
+  >
+    <div class="row mb-4">
+      <div class="col-lg-9">
+        <div>{{ contenido|safe }}</div>
       </div>
-
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h5 class="mb-0">Métricas a calcular:</h5>
-        <div class="btn-group">
-          <button class="btn btn-sm btn-secondary" type="button" onclick="toggleSeleccionTodas()">Seleccionar / deseleccionar todas</button>
-          <button class="btn btn-sm btn-outline-secondary" type="button" onclick="borrarDatos()">Borrar datos</button>
-        </div>
+      <div class="col-lg-3">
+        <h5>Índice</h5>
+        <ul class="list-unstyled">
+          {% for tag, text, anchor in indice %}
+          <li class="ms-{{ 0 if tag=='h1' else (2 if tag=='h2' else 4) }}">
+            <a href="#{{ anchor }}">{{ text }}</a>
+          </li>
+          {% endfor %}
+        </ul>
       </div>
+    </div>
+  </div>
 
-      <div class="row">
-        {% for m in metricas_disponibles %}
-        <div class="col-12 col-md-6">
-          <div class="form-check">
-            <input class="form-check-input"
-                   type="checkbox"
-                   name="metricas"
-                   value="{{ m }}"
-                   id="m_{{ loop.index }}"
-                   {% if m in metricas_sel %}checked{% endif %}>
-            <label class="form-check-label" for="m_{{ loop.index }}">{{ m }}</label>
-          </div>
-        </div>
+  <!-- =========================
+       CÁLCULOS
+       ========================= -->
+  <div
+    class="tab-pane fade {% if active_tab == 'calculos' %}show active{% endif %}"
+    id="pane-calculos"
+    role="tabpanel"
+  >
+    <!-- ERRORES -->
+    {% if errores %}
+    <div class="alert alert-danger mt-3">
+      <ul class="mb-0">
+        {% for e in errores %}
+        <li>{{ e }}</li>
         {% endfor %}
-      </div>
-
-      <div class="alert alert-info mt-3 small">
-        <strong>Nota:</strong> CV es Coeficiente de variación, variabilidad relativa o variabilidad respecto a la <strong>media</strong>.
-      </div>
-
-      <button class="btn btn-primary mt-2" type="submit">Calcular</button>
-    </form>
-  </div>
-
-  <div class="col-lg-6">
-    <h4>Resultados</h4>
-    {% if resultados %}
-    <table class="table table-striped table-bordered mt-3">
-      <thead class="table-light">
-        <tr>
-          <th>Métrica</th>
-          <th>Valor</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for k, v in resultados.items() %}
-        <tr>
-          <td>{{ k }}</td>
-          <td>{{ v }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% else %}
-    <p class="text-muted mt-3">No hay resultados aún. Ingresá datos, seleccioná métricas y presioná "Calcular".</p>
+      </ul>
+    </div>
     {% endif %}
+
+    <!-- EJEMPLO -->
+    <div class="alert alert-secondary mt-3">
+      <h6><b>Ejemplo de pregunta:</b></h6>
+      <p>
+        Considere la siguiente muestra referida al tiempo de atención (en
+        minutos) de 10 clientes, durante un día determinado:
+      </p>
+      <p class="mb-1">
+        21 &nbsp; 33 &nbsp; 30 &nbsp; 20 &nbsp; 22 &nbsp; 25 &nbsp; 23 &nbsp; 22
+        &nbsp; 22 &nbsp; 31
+      </p>
+      <p class="mb-0">Calcule:</p>
+      <ul class="mb-0">
+        <li class="d-flex justify-content-between">
+          <span>Coeficiente de variación.</span>
+          <span><strong>Respuesta:</strong> 18,78</span>
+        </li>
+        <li class="d-flex justify-content-between">
+          <span>Desviación estándar.</span>
+          <span><strong>Respuesta:</strong> 4,68</span>
+        </li>
+        <li class="d-flex justify-content-between">
+          <span>Media aritmética.</span>
+          <span><strong>Respuesta:</strong> 24,9</span>
+        </li>
+        <li class="d-flex justify-content-between">
+          <span>Moda.</span>
+          <span><strong>Respuesta:</strong> 22</span>
+        </li>
+        <li class="d-flex justify-content-between">
+          <span>Mediana.</span>
+          <span><strong>Respuesta:</strong> 22,5</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- MINI GUÍA -->
+    <div class="mt-2 small text-muted">
+      <p class="mb-1"><b>Cómo cargar este ejemplo en la calculadora:</b></p>
+      <ol class="mb-0">
+        <li>
+          Pegá estos datos en el campo de “Datos”:
+          <code>21 33 30 20 22 25 23 22 22 31</code>
+        </li>
+        <li>
+          Seleccioná las métricas que te piden (por ejemplo: media, mediana,
+          moda, D.E y CV).
+        </li>
+        <li>
+          Hacé clic en <b>Calcular</b> y compará los resultados con las opciones
+          del cuestionario.
+        </li>
+      </ol>
+    </div>
+
+    <div class="row mt-4">
+      <!-- FORM -->
+      <div class="col-lg-6">
+        <h4>Ingresar datos</h4>
+
+        <form method="POST">
+          <!-- Para que al calcular vuelva a esta pestaña -->
+          <input type="hidden" name="active_tab" value="calculos" />
+
+          <div class="mb-3">
+            <label class="form-label"
+              >Datos (números separados por coma, espacio o enter)</label
+            >
+            <textarea
+              class="form-control"
+              name="datos"
+              rows="2"
+              placeholder="Ejemplo: 21 33 30 20 22 25 23 22 22 31"
+            >
+{{ datos }}</textarea
+            >
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Métricas a calcular:</h5>
+            <div class="btn-group">
+              <button
+                class="btn btn-sm btn-secondary"
+                type="button"
+                onclick="toggleSeleccionTodas()"
+              >
+                Seleccionar / deseleccionar todas
+              </button>
+              <button
+                class="btn btn-sm btn-outline-secondary"
+                type="button"
+                onclick="borrarDatos()"
+              >
+                Borrar datos
+              </button>
+            </div>
+          </div>
+
+          <div class="row">
+            {% for m in metricas_disponibles %}
+            <div class="col-12 col-md-6">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  name="metricas"
+                  value="{{ m }}"
+                  id="m_{{ loop.index }}"
+                  {%
+                  if
+                  m
+                  in
+                  metricas_sel
+                  %}checked{%
+                  endif
+                  %}
+                />
+                <label class="form-check-label" for="m_{{ loop.index }}"
+                  >{{ m }}</label
+                >
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="alert alert-info mt-3 small">
+            <strong>Nota:</strong> el <b>CV</b> también se conoce como
+            <b>variabilidad relativa</b> (variabilidad respecto a la
+            <b>media</b>).
+          </div>
+
+          <button class="btn btn-primary mt-2" type="submit">Calcular</button>
+        </form>
+      </div>
+
+      <!-- RESULTADOS -->
+      <div class="col-lg-6">
+        <h4>Resultados</h4>
+
+        {% if resultados %}
+        <table class="table table-striped table-bordered mt-3" id="resultado">
+          <thead class="table-light">
+            <tr>
+              <th>Métrica</th>
+              <th>Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for k, v in resultados.items() %}
+            <tr>
+              <td>{{ k }}</td>
+              <td>{{ v }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted mt-3">
+          No hay resultados aún. Ingresá datos, seleccioná métricas y presioná
+          "Calcular".
+        </p>
+        {% endif %}
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
-function toggleSeleccionTodas() {
-  const checks = document.querySelectorAll('input[name="metricas"]');
-  if (!checks.length) return;
-  const todasMarcadas = Array.from(checks).every(chk => chk.checked);
-  if (todasMarcadas) {
-    checks.forEach(chk => chk.checked = false);
-  } else {
-    checks.forEach(chk => chk.checked = true);
+  function toggleSeleccionTodas() {
+    const checks = document.querySelectorAll('input[name="metricas"]');
+    if (!checks.length) return;
+    const todasMarcadas = Array.from(checks).every((chk) => chk.checked);
+    checks.forEach((chk) => (chk.checked = !todasMarcadas));
   }
-}
 
-function borrarDatos() {
-  const textarea = document.querySelector('textarea[name="datos"]');
-  if (textarea) textarea.value = "";
-}
+  function borrarDatos() {
+    const textarea = document.querySelector('textarea[name="datos"]');
+    if (textarea) textarea.value = "";
+  }
 </script>
+
 {% endblock %}
